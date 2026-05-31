@@ -26,14 +26,14 @@ function orbitConfig(o: ThreeBodyOrbit) {
 
 interface OrbitCarouselProps {
   orbits: ThreeBodyOrbit[];
-  namespace: string;
+  registryUrl: string;
   title: string;
   description: string;
 }
 
 export default function OrbitCarousel({
   orbits,
-  namespace,
+  registryUrl,
   title,
   description,
 }: OrbitCarouselProps) {
@@ -49,7 +49,7 @@ export default function OrbitCarousel({
   const nextIdx = wrap(current + 1, n);
   const active = orbits[current];
 
-  const command = `bunx --bun shadcn@latest add ${namespace}/${toKebab(active.id)}`;
+  const command = `bunx shadcn@latest add ${registryUrl.replace("{name}", toKebab(active.id))}`;
 
   async function copy() {
     await navigator.clipboard.writeText(command);

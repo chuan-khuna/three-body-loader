@@ -15,17 +15,17 @@ function toKebab(s: string) {
 
 interface OrbitCardProps {
   orbit: ThreeBodyOrbit;
-  namespace: string;
+  registryUrl: string;
 }
 
-export default function OrbitCard({ orbit, namespace }: OrbitCardProps) {
+export default function OrbitCard({ orbit, registryUrl }: OrbitCardProps) {
   const [speed, setSpeed] = useState(4);
   const [trailLength, setTrailLength] = useState(220);
   const [colors, setColors] = useState<Triple<string>>([...DEFAULT_COLORS] as Triple<string>);
   const [copied, setCopied] = useState(false);
 
   const registryId = toKebab(orbit.id);
-  const command = `bunx --bun shadcn@latest add ${namespace}/${registryId}`;
+  const command = `bunx shadcn@latest add ${registryUrl.replace("{name}", registryId)}`;
 
   async function copy() {
     await navigator.clipboard.writeText(command);

@@ -15,7 +15,7 @@
 Let anyone install a single orbit loader into their own React project:
 
 ```bash
-bunx --bun shadcn@latest add @altr/broucke-a12
+bunx shadcn@latest add https://three-body-loader.pages.dev/r/broucke-a12.json
 ```
 
 …while this Astro site stays the gallery/docs and serves the registry files.
@@ -212,7 +212,7 @@ One-time setup in the consumer's `components.json` (enables the `@altr/...` shor
 Then:
 
 ```bash
-bunx --bun shadcn@latest add @altr/broucke-a12
+bunx shadcn@latest add https://three-body-loader.pages.dev/r/broucke-a12.json
 # pulls broucke-a12.tsx + (transitively) three-body-core: three-body.ts + three-body-loader.tsx
 ```
 

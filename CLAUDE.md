@@ -54,7 +54,7 @@ Components land in `src/components/ui/`. Import them in `.astro` files with `cli
 Orbits are published as a **shadcn registry** so anyone can install one into their own React project:
 
 ```bash
-bunx --bun shadcn@latest add @altr/broucke-a12
+bunx shadcn@latest add https://three-body-loader.pages.dev/r/broucke-a12.json
 ```
 
 See `docs/plan/2026-05-31-shadcn-registry.md` for the full design. Rules:
