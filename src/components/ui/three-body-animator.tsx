@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   ThreeBodySimulation,
@@ -17,18 +17,16 @@ export interface OrbitConfig {
   masses: Triple<number>;
 }
 
-export interface ThreeBodyLoaderProps {
+export interface ThreeBodyAnimatorProps {
   /** Orbit to integrate: initial positions, velocities, and masses. */
   orbit: OrbitConfig;
   /** Canvas size in CSS pixels. */
   size?: number;
-  /** Initial simulation time advanced per real second. Higher = faster motion. */
+  /**
+   * Simulation time advanced per real second. Higher = faster motion. Updating
+   * this prop changes the speed live without restarting the orbit.
+   */
   speed?: number;
-  /** Render an interactive speed slider below the canvas. */
-  showSpeedSlider?: boolean;
-  /** Bounds for the speed slider. */
-  minSpeed?: number;
-  maxSpeed?: number;
   /** World-space half-width mapped to the canvas. Smaller = more zoomed in. */
   viewExtent?: number;
   /** Number of trail points kept per body. */
@@ -39,27 +37,22 @@ export interface ThreeBodyLoaderProps {
 
 const DEFAULT_COLORS: Triple<string> = ["#ff5d73", "#5dd9ff", "#ffd35d"];
 
-export default function ThreeBodyLoader({
+export default function ThreeBodyAnimator({
   orbit,
   size = 320,
   speed = 1,
-  showSpeedSlider = false,
-  minSpeed = 0,
-  maxSpeed = 10,
   viewExtent = 2.6,
   trailLength = 220,
   colors = DEFAULT_COLORS,
-}: ThreeBodyLoaderProps) {
+}: ThreeBodyAnimatorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Speed lives in a ref so the animation loop reads the latest value without
-  // the effect re-running (which would reset the orbit). State mirrors it for UI.
-  const [speedState, setSpeedState] = useState(speed);
+  // Speed is read through a ref so the animation loop always sees the latest
+  // value without the render effect re-running (which would reset the orbit).
   const speedRef = useRef(speed);
-  const setSpeed = (value: number) => {
-    speedRef.current = value;
-    setSpeedState(value);
-  };
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -152,33 +145,11 @@ export default function ThreeBodyLoader({
   }, [orbit, size, viewExtent, trailLength, colors]);
 
   return (
-    <div
-      style={{ display: "flex", flexDirection: "column", gap: 12, width: size }}
-    >
-      <canvas
-        ref={canvasRef}
-        style={{ width: size, height: size }}
-        aria-label="Three-body orbit animation"
-        role="img"
-      />
-      {showSpeedSlider && (
-        <label className="flex items-center gap-3 text-xs text-neutral-400">
-          <span className="shrink-0">Speed</span>
-          <input
-            type="range"
-            min={minSpeed}
-            max={maxSpeed}
-            step={0.1}
-            value={speedState}
-            onChange={(e) => setSpeed(Number(e.target.value))}
-            className="w-full accent-neutral-100"
-            aria-label="Animation speed"
-          />
-          <span className="w-8 shrink-0 text-right font-mono tabular-nums text-neutral-300">
-            {speedState.toFixed(1)}×
-          </span>
-        </label>
-      )}
-    </div>
+    <canvas
+      ref={canvasRef}
+      style={{ width: size, height: size }}
+      aria-label="Three-body orbit animation"
+      role="img"
+    />
   );
 }

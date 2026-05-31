@@ -7,12 +7,12 @@
       "name": "three-body-core",
       "type": "registry:lib",
       "title": "Three-Body Core",
-      "description": "RK4 integrator + canvas renderer for planar three-body orbits. Render any orbit by passing its initial conditions to <ThreeBodyLoader orbit={...} />.",
+      "description": "RK4 integrator + canvas renderer for planar three-body orbits. Render any orbit by passing its initial conditions to <ThreeBodyAnimator orbit={...} />.",
       "dependencies": ["react"],
       "files": [
         { "path": "src/lib/three-body.ts", "type": "registry:lib" },
         {
-          "path": "src/components/ui/three-body-loader.tsx",
+          "path": "src/components/ui/three-body-animator.tsx",
           "type": "registry:ui"
         }
       ]
