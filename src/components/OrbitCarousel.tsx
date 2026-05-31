@@ -290,14 +290,19 @@ export default function OrbitCarousel({
 
       {/* Props / config */}
       <div className="flex flex-col gap-3 border-t border-neutral-800/50 px-6 py-5">
-        <p className="text-xs font-medium text-neutral-500">Current props</p>
-        <CodeBlock
-          path={`${active.id}.tsx`}
-          code={propsSnippet}
-          copyKey="props"
-          copied={snippetCopied}
-          onCopy={copySnippet}
-        />
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-medium text-neutral-500">Current props</p>
+          <button
+            onClick={() => copySnippet("props", propsSnippet)}
+            className="text-xs text-neutral-500 transition-colors hover:text-neutral-100"
+            aria-label="Copy current props"
+          >
+            {snippetCopied === "props" ? "✓ copied" : "⎘ copy"}
+          </button>
+        </div>
+        <pre className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-xs leading-relaxed text-neutral-400">
+          <code>{propsSnippet}</code>
+        </pre>
       </div>
 
       {/* Source files */}
