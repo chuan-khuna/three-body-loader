@@ -7,7 +7,7 @@ import { site } from "@/data/site";
 
 <Layout>
   <main
-    class="flex min-h-screen items-center justify-center bg-neutral-950 p-6 text-neutral-100"
+    class="flex min-h-screen flex-col items-center justify-center gap-6 bg-neutral-950 p-6 text-neutral-100"
   >
     <div class="w-full max-w-lg">
       <OrbitCarousel
@@ -18,5 +18,17 @@ import { site } from "@/data/site";
         description={site.description}
       />
     </div>
+
+    <footer class="text-center text-xs text-neutral-600">
+      Orbit data from
+      <a
+        href="https://observablehq.com/@rreusser/periodic-planar-three-body-orbits"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-neutral-500 underline-offset-2 hover:text-neutral-300 hover:underline"
+      >
+        @rreusser / periodic-planar-three-body-orbits
+      </a>
+    </footer>
   </main>
 </Layout>

@@ -40,6 +40,7 @@ export default function OrbitCarousel({
   const [current, setCurrent] = useState(0);
   const [speed, setSpeed] = useState(4);
   const [trailLength, setTrailLength] = useState(220);
+  const [viewExtent, setViewExtent] = useState(2.6);
   const [colors, setColors] = useState<Triple<string>>([...DEFAULT_COLORS] as Triple<string>);
   const [copied, setCopied] = useState(false);
 
@@ -86,6 +87,7 @@ export default function OrbitCarousel({
             orbit={orbitConfig(orbits[prevIdx])}
             size={140}
             speed={speed}
+            viewExtent={viewExtent}
             trailLength={trailLength}
             colors={colors}
           />
@@ -98,6 +100,7 @@ export default function OrbitCarousel({
             orbit={orbitConfig(active)}
             size={260}
             speed={speed}
+            viewExtent={viewExtent}
             trailLength={trailLength}
             colors={colors}
           />
@@ -119,6 +122,7 @@ export default function OrbitCarousel({
             orbit={orbitConfig(orbits[nextIdx])}
             size={140}
             speed={speed}
+            viewExtent={viewExtent}
             trailLength={trailLength}
             colors={colors}
           />
@@ -159,6 +163,23 @@ export default function OrbitCarousel({
           />
           <span className="w-8 shrink-0 text-right font-mono tabular-nums text-neutral-300">
             {trailLength}
+          </span>
+        </label>
+
+        <label className="flex items-center gap-3 text-xs text-neutral-400">
+          <span className="w-10 shrink-0">Zoom</span>
+          <input
+            type="range"
+            min={0.5}
+            max={6}
+            step={0.1}
+            value={viewExtent}
+            onChange={(e) => setViewExtent(Number(e.target.value))}
+            className="w-full accent-neutral-100"
+            aria-label="View extent (zoom)"
+          />
+          <span className="w-8 shrink-0 text-right font-mono tabular-nums text-neutral-300">
+            {viewExtent.toFixed(1)}
           </span>
         </label>
 
