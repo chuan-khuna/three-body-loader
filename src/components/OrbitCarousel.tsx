@@ -1,8 +1,19 @@
 import { useState } from "react";
 
+import brouckeA12Raw from "@/components/orbits/broucke-a12.tsx?raw";
+import liLiaoIb1Raw from "@/components/orbits/li-liao-ib1.tsx?raw";
+import loopEndedTrianglesRaw from "@/components/orbits/loop-ended-triangles.tsx?raw";
+import animatorRaw from "@/components/ui/three-body-animator.tsx?raw";
+import libRaw from "@/lib/three-body.ts?raw";
 import ThreeBodyAnimator from "@/components/ui/three-body-animator";
 import type { Triple } from "@/lib/three-body";
 import type { ThreeBodyOrbit } from "@/data/three-body-orbits";
+
+const ORBIT_SNIPPETS: Record<string, string> = {
+  BrouckeA12: brouckeA12Raw,
+  LiLiaoIb1: liLiaoIb1Raw,
+  LoopEndedTriangles: loopEndedTrianglesRaw,
+};
 
 const DEFAULT_COLORS: Triple<string> = ["#ff5d73", "#5dd9ff", "#ffd35d"];
 
@@ -24,6 +35,46 @@ function orbitConfig(o: ThreeBodyOrbit) {
   };
 }
 
+interface CodeBlockProps {
+  path: string;
+  code: string;
+  copyKey: string;
+  copied: string | null;
+  onCopy: (key: string, code: string) => void;
+  truncated?: boolean;
+}
+
+function CodeBlock({ path, code, copyKey, copied, onCopy, truncated = false }: CodeBlockProps) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="font-mono text-xs text-neutral-500">{path}</span>
+        <button
+          onClick={() => onCopy(copyKey, code)}
+          className="text-xs text-neutral-500 transition-colors hover:text-neutral-100"
+          aria-label={`Copy ${path}`}
+        >
+          {copied === copyKey ? "✓ copied" : "⎘ copy"}
+        </button>
+      </div>
+      <div className="relative">
+        <pre
+          className="overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-xs leading-relaxed text-neutral-400"
+          style={truncated ? { maxHeight: "11.5rem", overflow: "hidden" } : undefined}
+        >
+          <code>{code}</code>
+        </pre>
+        {truncated && (
+          <div
+            className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 rounded-b-lg"
+            style={{ background: "linear-gradient(to bottom, transparent, oklch(14.5% 0 0))" }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 interface OrbitCarouselProps {
   orbits: ThreeBodyOrbit[];
   registryUrl: string;
@@ -43,6 +94,7 @@ export default function OrbitCarousel({
   const [viewExtent, setViewExtent] = useState(2.6);
   const [colors, setColors] = useState<Triple<string>>([...DEFAULT_COLORS] as Triple<string>);
   const [copied, setCopied] = useState(false);
+  const [snippetCopied, setSnippetCopied] = useState<string | null>(null);
 
   const n = orbits.length;
   const prevIdx = wrap(current - 1, n);
@@ -57,6 +109,12 @@ export default function OrbitCarousel({
     setTimeout(() => setCopied(false), 2000);
   }
 
+  async function copySnippet(key: string, code: string) {
+    await navigator.clipboard.writeText(code);
+    setSnippetCopied(key);
+    setTimeout(() => setSnippetCopied(null), 2000);
+  }
+
   function setColor(i: 0 | 1 | 2, value: string) {
     setColors((prev) => {
       const next = [...prev] as Triple<string>;
@@ -64,6 +122,16 @@ export default function OrbitCarousel({
       return next;
     });
   }
+
+  const orbitKebab = toKebab(active.id);
+
+  const propsSnippet =
+    `<${active.id}\n` +
+    `  speed={${speed.toFixed(1)}}\n` +
+    `  trailLength={${trailLength}}\n` +
+    `  viewExtent={${viewExtent.toFixed(1)}}\n` +
+    `  colors={${JSON.stringify([...colors])}}\n` +
+    `/>`;
 
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50">
@@ -218,6 +286,47 @@ export default function OrbitCarousel({
             {copied ? "✓" : "⎘"}
           </button>
         </div>
+      </div>
+
+      {/* Props / config */}
+      <div className="flex flex-col gap-3 border-t border-neutral-800/50 px-6 py-5">
+        <p className="text-xs font-medium text-neutral-500">Current props</p>
+        <CodeBlock
+          path={`${active.id}.tsx`}
+          code={propsSnippet}
+          copyKey="props"
+          copied={snippetCopied}
+          onCopy={copySnippet}
+        />
+      </div>
+
+      {/* Source files */}
+      <div className="flex flex-col gap-5 border-t border-neutral-800/50 px-6 py-5">
+        <p className="text-xs font-medium text-neutral-500">Source files</p>
+        <CodeBlock
+          path={`components/orbits/${orbitKebab}.tsx`}
+          code={ORBIT_SNIPPETS[active.id] ?? ""}
+          copyKey="orbit"
+          copied={snippetCopied}
+          onCopy={copySnippet}
+          truncated
+        />
+        <CodeBlock
+          path="components/ui/three-body-animator.tsx"
+          code={animatorRaw}
+          copyKey="animator"
+          copied={snippetCopied}
+          onCopy={copySnippet}
+          truncated
+        />
+        <CodeBlock
+          path="lib/three-body.ts"
+          code={libRaw}
+          copyKey="lib"
+          copied={snippetCopied}
+          onCopy={copySnippet}
+          truncated
+        />
       </div>
     </div>
   );
