@@ -1,0 +1,8 @@
+compatibility_date = "2026-05-30"
+name = "three-body-loader"
+
+[assets]
+directory = "./dist/"
+
+[observability]
+enabled = true

@@ -216,8 +216,12 @@ export class ThreeBodySimulation {
     this.softening = options.softening ?? 0;
   }
 
-  /** Advance time by `dt`, broken into `subSteps` RK4 steps for accuracy. */
-  advance(dt: number, subSteps = 8): ThreeBodyState {
+  /**
+   * Advance time by `dt`, using RK4 steps no larger than `maxH`.
+   * Keeping `maxH` constant (regardless of `dt`) preserves accuracy at any speed.
+   */
+  advance(dt: number, maxH = 0.002): ThreeBodyState {
+    const subSteps = Math.max(1, Math.ceil(dt / maxH));
     const h = dt / subSteps;
     let current: ThreeBodyState = this.state;
     for (let s = 0; s < subSteps; s++) {

@@ -93,7 +93,7 @@ export default function ThreeBodyAnimator({
       const dtReal = Math.min((now - prev) / 1000, 1 / 30); // clamp big gaps
       prev = now;
 
-      const state = sim.advance(dtReal * speedRef.current);
+      const state = sim.advance(dtReal * speedRef.current, 0.002);
 
       for (let i = 0; i < 3; i++) {
         trails[i].push(worldToScreen(state.positions[i]));
