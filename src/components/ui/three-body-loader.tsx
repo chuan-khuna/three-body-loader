@@ -6,11 +6,20 @@ import {
   type Triple,
   type Vec2,
 } from "@/lib/three-body";
-import { threeBodyOrbits, type ThreeBodyOrbit } from "@/data/three-body-orbits";
+
+/** Initial conditions for a planar three-body orbit, supplied by value. */
+export interface OrbitConfig {
+  /** Initial position of each body. */
+  initialPositions: Triple<Vec2>;
+  /** Initial velocity of each body. */
+  initialVelocities: Triple<Vec2>;
+  /** Mass of each body (typically equal). */
+  masses: Triple<number>;
+}
 
 export interface ThreeBodyLoaderProps {
-  /** Orbit id from `@/data/three-body-orbits`. Defaults to the first orbit. */
-  orbitId?: string;
+  /** Orbit to integrate: initial positions, velocities, and masses. */
+  orbit: OrbitConfig;
   /** Canvas size in CSS pixels. */
   size?: number;
   /** Initial simulation time advanced per real second. Higher = faster motion. */
@@ -30,16 +39,8 @@ export interface ThreeBodyLoaderProps {
 
 const DEFAULT_COLORS: Triple<string> = ["#ff5d73", "#5dd9ff", "#ffd35d"];
 
-function resolveOrbit(orbitId?: string): ThreeBodyOrbit {
-  if (orbitId) {
-    const match = threeBodyOrbits.find((o) => o.id === orbitId);
-    if (match) return match;
-  }
-  return threeBodyOrbits[0];
-}
-
 export default function ThreeBodyLoader({
-  orbitId,
+  orbit,
   size = 320,
   speed = 1,
   showSpeedSlider = false,
@@ -66,7 +67,6 @@ export default function ThreeBodyLoader({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const orbit = resolveOrbit(orbitId);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = size * dpr;
     canvas.height = size * dpr;
@@ -149,7 +149,7 @@ export default function ThreeBodyLoader({
     // `speed` is intentionally excluded — it is read via `speedRef` so changing
     // it does not restart the simulation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orbitId, size, viewExtent, trailLength, colors]);
+  }, [orbit, size, viewExtent, trailLength, colors]);
 
   return (
     <div

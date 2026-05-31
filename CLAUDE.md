@@ -49,6 +49,22 @@ bunx shadcn@latest add <component>
 
 Components land in `src/components/ui/`. Import them in `.astro` files with `client:load` (or `client:visible`) since they are React components.
 
+## Registry (distributing loaders)
+
+Orbits are published as a **shadcn registry** so anyone can install one into their own React project:
+
+```bash
+bunx --bun shadcn@latest add @altr/broucke-a12
+```
+
+See `docs/plan/2026-05-31-shadcn-registry.md` for the full design. Rules:
+
+- **Namespace + naming:** `@altr/<kebab-id>` (e.g. `@altr/broucke-a12`), served at `/r/<id>.json`.
+- **Shared core + thin orbit:** every orbit is a small wrapper that renders `three-body-core`. The core is two files — `src/lib/three-body.ts` (engine) and `src/components/ui/three-body-loader.tsx` (renderer) — and must stay **self-contained**: it accepts an orbit **by value** (`<ThreeBodyLoader orbit={...} />`) and must NOT import from `src/data/three-body-orbits.ts` (that catalog is showcase-only and is never published).
+- **Per orbit:** add `src/components/orbits/<id>.tsx` (inlined initial conditions) + a `registry.json` entry with `registryDependencies: ["@altr/three-body-core"]`.
+- **After touching any orbit or the core:** run `bun run registry:build` (alias for `shadcn build`) and **commit** the regenerated `public/r/*.json`. `shadcn build` requires `components.json`.
+- **Site config:** site metadata and the registry namespace / homepage URL live in `src/data/site.ts`. The `homepage` in `registry.json` is static JSON and must be kept in sync with `site.url` by hand.
+
 ## Import alias
 
 Always use the `@/` alias instead of relative paths. It maps to `src/` and is configured in `tsconfig.json` (add the matching alias to `astro.config.mjs` when one is introduced).

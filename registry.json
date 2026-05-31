@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "@altr",
+  "homepage": "https://three-body-loader.pages.dev",
+  "items": [
+    {
+      "name": "three-body-core",
+      "type": "registry:lib",
+      "title": "Three-Body Core",
+      "description": "RK4 integrator + canvas renderer for planar three-body orbits. Render any orbit by passing its initial conditions to <ThreeBodyLoader orbit={...} />.",
+      "dependencies": ["react"],
+      "files": [
+        { "path": "src/lib/three-body.ts", "type": "registry:lib" },
+        {
+          "path": "src/components/ui/three-body-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "broucke-a12",
+      "type": "registry:ui",
+      "title": "Broucke A 12",
+      "description": "Šuvakov–Broucke periodic three-body orbit, AbAbAbAbA (1975).",
+      "registryDependencies": ["@altr/three-body-core"],
+      "files": [
+        {
+          "path": "src/components/orbits/broucke-a12.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "sequence": "Šuvakov - Broucke",
+        "period": 42.823219,
+        "energy": -0.592101,
+        "discovered": 1975,
+        "freeGroupElement": "AbAbAbAbA",
+        "reference": "R. Broucke, D. Boggs, Celest. Mech. 12, 439 (1975)."
+      }
+    }
+  ]
+}

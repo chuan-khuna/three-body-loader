@@ -5,11 +5,9 @@
  * describing where the solution comes from.
  */
 
-/** A 2D vector `[x, y]`. */
-export type Vec2 = readonly [x: number, y: number];
+import type { Triple, Vec2 } from "@/lib/three-body";
 
-/** A value that applies to each of the three bodies, in order. */
-export type Triple<T> = readonly [T, T, T];
+export type { Triple, Vec2 };
 
 export interface ThreeBodyOrbit {
   /** Stable identifier / slug, e.g. `"BrouckeA12"`. */

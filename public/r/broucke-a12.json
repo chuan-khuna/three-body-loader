@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "broucke-a12",
+  "title": "Broucke A 12",
+  "description": "Šuvakov–Broucke periodic three-body orbit, AbAbAbAbA (1975).",
+  "registryDependencies": [
+    "@altr/three-body-core"
+  ],
+  "files": [
+    {
+      "path": "src/components/orbits/broucke-a12.tsx",
+      "content": "import ThreeBodyLoader, {\n  type OrbitConfig,\n  type ThreeBodyLoaderProps,\n} from \"@/components/ui/three-body-loader\";\n\n/**\n * Broucke A 12 — a Šuvakov–Broucke periodic three-body orbit (AbAbAbAbA, 1975).\n * Initial conditions are inlined so this wrapper is self-contained; it renders\n * the generic core loader. Installing it pulls in `three-body-core`.\n */\nconst ORBIT: OrbitConfig = {\n  initialPositions: [\n    [-0.337076702, 0],\n    [2.1164029743, 0],\n    [-1.7793262723, 0],\n  ],\n  initialVelocities: [\n    [0, 0.9174260238],\n    [0, -0.0922665014],\n    [0, -0.8251595224],\n  ],\n  masses: [1, 1, 1],\n};\n\nexport type BrouckeA12Props = Omit<ThreeBodyLoaderProps, \"orbit\">;\n\nexport default function BrouckeA12(props: BrouckeA12Props) {\n  return <ThreeBodyLoader orbit={ORBIT} {...props} />;\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "sequence": "Šuvakov - Broucke",
+    "period": 42.823219,
+    "energy": -0.592101,
+    "discovered": 1975,
+    "freeGroupElement": "AbAbAbAbA",
+    "reference": "R. Broucke, D. Boggs, Celest. Mech. 12, 439 (1975)."
+  },
+  "type": "registry:ui"
+}

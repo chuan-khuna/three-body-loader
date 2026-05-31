@@ -1,7 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import ThreeBodyLoader from "@/components/loaders/ThreeBodyLoader";
+import ThreeBodyLoader from "@/components/ui/three-body-loader";
 import { threeBodyOrbits } from "@/data/three-body-orbits";
+import { site } from "@/data/site";
 
 const orbit = threeBodyOrbits[0];
 ---
@@ -11,10 +12,8 @@ const orbit = threeBodyOrbits[0];
     class="flex min-h-screen flex-col items-center justify-center gap-8 bg-neutral-950 p-8 text-neutral-100"
   >
     <header class="text-center">
-      <h1 class="text-2xl font-semibold tracking-tight">three-body-loader</h1>
-      <p class="mt-1 text-sm text-neutral-400">
-        Loading animations from periodic solutions of the three-body problem
-      </p>
+      <h1 class="text-2xl font-semibold tracking-tight">{site.title}</h1>
+      <p class="mt-1 text-sm text-neutral-400">{site.description}</p>
     </header>
 
     <div
@@ -22,7 +21,11 @@ const orbit = threeBodyOrbits[0];
     >
       <ThreeBodyLoader
         client:only="react"
-        orbitId={orbit.id}
+        orbit={{
+          initialPositions: orbit.initialPositions,
+          initialVelocities: orbit.initialVelocities,
+          masses: orbit.masses,
+        }}
         size={400}
         speed={4}
         showSpeedSlider

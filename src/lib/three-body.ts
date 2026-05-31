@@ -2,7 +2,7 @@
  * Numerical integrator for the planar gravitational three-body problem.
  *
  * Uses normalized units where the gravitational constant G = 1, matching the
- * convention of the periodic solutions in `@/data/three-body-orbits`.
+ * convention used by published periodic three-body solutions.
  *
  * Each body has a 2D position and velocity. The acceleration on body `i` is the
  * sum of the Newtonian gravitational pull from the other two bodies:
@@ -13,9 +13,11 @@
  * stable enough to trace these closed orbits over many periods.
  */
 
-import type { Triple, Vec2 } from "@/data/three-body-orbits";
+/** A 2D vector `[x, y]`. */
+export type Vec2 = readonly [x: number, y: number];
 
-export type { Triple, Vec2 };
+/** A value that applies to each of the three bodies, in order. */
+export type Triple<T> = readonly [T, T, T];
 
 /** Full instantaneous state of the system. */
 export interface ThreeBodyState {
