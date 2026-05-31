@@ -7,51 +7,53 @@ const orbit = threeBodyOrbits[0];
 ---
 
 <Layout>
-	<main
-		class="flex min-h-screen flex-col items-center justify-center gap-8 bg-neutral-950 p-8 text-neutral-100"
-	>
-		<header class="text-center">
-			<h1 class="text-2xl font-semibold tracking-tight">three-body-loader</h1>
-			<p class="mt-1 text-sm text-neutral-400">
-				Loading animations from periodic solutions of the three-body problem
-			</p>
-		</header>
+  <main
+    class="flex min-h-screen flex-col items-center justify-center gap-8 bg-neutral-950 p-8 text-neutral-100"
+  >
+    <header class="text-center">
+      <h1 class="text-2xl font-semibold tracking-tight">three-body-loader</h1>
+      <p class="mt-1 text-sm text-neutral-400">
+        Loading animations from periodic solutions of the three-body problem
+      </p>
+    </header>
 
-		<div
-			class="flex flex-col items-center gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8"
-		>
-			<ThreeBodyLoader
-				client:only="react"
-				orbitId={orbit.id}
-				size={340}
-				speed={4}
-				showSpeedSlider
-			/>
-			<div class="text-center">
-				<p class="font-medium">{orbit.name}</p>
-				<p class="text-xs text-neutral-400">{orbit.sequence} · {orbit.discovered}</p>
-			</div>
-		</div>
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8"
+    >
+      <ThreeBodyLoader
+        client:only="react"
+        orbitId={orbit.id}
+        size={400}
+        speed={4}
+        showSpeedSlider
+      />
+      <div class="text-center">
+        <p class="font-medium">{orbit.name}</p>
+        <p class="text-xs text-neutral-400">
+          {orbit.sequence} · {orbit.discovered}
+        </p>
+      </div>
+    </div>
 
-		<dl
-			class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-neutral-300 sm:grid-cols-4"
-		>
-			<div>
-				<dt class="text-neutral-500">Period</dt>
-				<dd>{orbit.period.toFixed(4)}</dd>
-			</div>
-			<div>
-				<dt class="text-neutral-500">Energy</dt>
-				<dd>{orbit.energy}</dd>
-			</div>
-			<div>
-				<dt class="text-neutral-500">Masses</dt>
-				<dd>{orbit.masses.join(", ")}</dd>
-			</div>
-			<div>
-				<dt class="text-neutral-500">Group element</dt>
-				<dd class="font-mono">{orbit.freeGroupElement}</dd>
-			</div>
-		</dl>
-	</main>
+    <dl
+      class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-neutral-300 sm:grid-cols-4"
+    >
+      <div>
+        <dt class="text-neutral-500">Period</dt>
+        <dd>{orbit.period.toFixed(4)}</dd>
+      </div>
+      <div>
+        <dt class="text-neutral-500">Energy</dt>
+        <dd>{orbit.energy}</dd>
+      </div>
+      <div>
+        <dt class="text-neutral-500">Masses</dt>
+        <dd>{orbit.masses.join(", ")}</dd>
+      </div>
+      <div>
+        <dt class="text-neutral-500">Group element</dt>
+        <dd class="font-mono">{orbit.freeGroupElement}</dd>
+      </div>
+    </dl>
+  </main>
 </Layout>

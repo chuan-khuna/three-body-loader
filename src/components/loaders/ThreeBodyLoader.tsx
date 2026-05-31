@@ -6,10 +6,7 @@ import {
   type Triple,
   type Vec2,
 } from "@/lib/three-body";
-import {
-  threeBodyOrbits,
-  type ThreeBodyOrbit,
-} from "@/data/three-body-orbits";
+import { threeBodyOrbits, type ThreeBodyOrbit } from "@/data/three-body-orbits";
 
 export interface ThreeBodyLoaderProps {
   /** Orbit id from `@/data/three-body-orbits`. Defaults to the first orbit. */
@@ -155,7 +152,9 @@ export default function ThreeBodyLoader({
   }, [orbitId, size, viewExtent, trailLength, colors]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, width: size }}>
+    <div
+      style={{ display: "flex", flexDirection: "column", gap: 12, width: size }}
+    >
       <canvas
         ref={canvasRef}
         style={{ width: size, height: size }}
