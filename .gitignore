@@ -26,3 +26,6 @@ pnpm-debug.log*
 .inspirations
 
 .claude/settings.local.json
+
+# Cloudflare
+.wrangler/
