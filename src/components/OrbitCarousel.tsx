@@ -1,0 +1,203 @@
+import { useState } from "react";
+
+import ThreeBodyAnimator from "@/components/ui/three-body-animator";
+import type { Triple } from "@/lib/three-body";
+import type { ThreeBodyOrbit } from "@/data/three-body-orbits";
+
+const DEFAULT_COLORS: Triple<string> = ["#ff5d73", "#5dd9ff", "#ffd35d"];
+
+function wrap(i: number, n: number) {
+  return ((i % n) + n) % n;
+}
+
+function toKebab(s: string) {
+  return s.replace(/([A-Z])/g, (m, _l, offset: number) =>
+    offset === 0 ? m.toLowerCase() : `-${m.toLowerCase()}`,
+  );
+}
+
+function orbitConfig(o: ThreeBodyOrbit) {
+  return {
+    initialPositions: o.initialPositions,
+    initialVelocities: o.initialVelocities,
+    masses: o.masses,
+  };
+}
+
+interface OrbitCarouselProps {
+  orbits: ThreeBodyOrbit[];
+  namespace: string;
+  title: string;
+  description: string;
+}
+
+export default function OrbitCarousel({
+  orbits,
+  namespace,
+  title,
+  description,
+}: OrbitCarouselProps) {
+  const [current, setCurrent] = useState(0);
+  const [speed, setSpeed] = useState(4);
+  const [trailLength, setTrailLength] = useState(220);
+  const [colors, setColors] = useState<Triple<string>>([...DEFAULT_COLORS] as Triple<string>);
+  const [copied, setCopied] = useState(false);
+
+  const n = orbits.length;
+  const prevIdx = wrap(current - 1, n);
+  const nextIdx = wrap(current + 1, n);
+  const active = orbits[current];
+
+  const command = `bunx --bun shadcn@latest add ${namespace}/${toKebab(active.id)}`;
+
+  async function copy() {
+    await navigator.clipboard.writeText(command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function setColor(i: 0 | 1 | 2, value: string) {
+    setColors((prev) => {
+      const next = [...prev] as Triple<string>;
+      next[i] = value;
+      return next;
+    });
+  }
+
+  return (
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50">
+      {/* Fixed title */}
+      <div className="border-b border-neutral-800 px-6 py-5">
+        <h1 className="text-lg font-semibold tracking-tight text-neutral-100">
+          {title}
+        </h1>
+        <p className="mt-0.5 text-xs text-neutral-500">{description}</p>
+      </div>
+
+      {/* Carousel */}
+      <div className="flex items-center justify-center gap-4 bg-neutral-950 px-6 py-8 sm:gap-8">
+        {/* Prev */}
+        <button
+          className="flex flex-col items-center gap-3 opacity-30 transition-opacity hover:opacity-60 focus-visible:outline-none"
+          onClick={() => setCurrent(prevIdx)}
+          aria-label={`Previous orbit: ${orbits[prevIdx].name}`}
+        >
+          <ThreeBodyAnimator
+            orbit={orbitConfig(orbits[prevIdx])}
+            size={140}
+            speed={speed}
+            trailLength={trailLength}
+            colors={colors}
+          />
+          <span className="text-xs text-neutral-400">{orbits[prevIdx].name}</span>
+        </button>
+
+        {/* Current */}
+        <div className="flex flex-col items-center gap-3">
+          <ThreeBodyAnimator
+            orbit={orbitConfig(active)}
+            size={260}
+            speed={speed}
+            trailLength={trailLength}
+            colors={colors}
+          />
+          <div className="text-center">
+            <p className="text-sm font-medium text-neutral-100">{active.name}</p>
+            <p className="text-xs text-neutral-500">
+              {active.sequence} · {active.discovered}
+            </p>
+          </div>
+        </div>
+
+        {/* Next */}
+        <button
+          className="flex flex-col items-center gap-3 opacity-30 transition-opacity hover:opacity-60 focus-visible:outline-none"
+          onClick={() => setCurrent(nextIdx)}
+          aria-label={`Next orbit: ${orbits[nextIdx].name}`}
+        >
+          <ThreeBodyAnimator
+            orbit={orbitConfig(orbits[nextIdx])}
+            size={140}
+            speed={speed}
+            trailLength={trailLength}
+            colors={colors}
+          />
+          <span className="text-xs text-neutral-400">{orbits[nextIdx].name}</span>
+        </button>
+      </div>
+
+      {/* Controls */}
+      <div className="flex flex-col gap-3 border-t border-neutral-800/50 px-6 py-5">
+        <label className="flex items-center gap-3 text-xs text-neutral-400">
+          <span className="w-10 shrink-0">Speed</span>
+          <input
+            type="range"
+            min={0}
+            max={10}
+            step={0.1}
+            value={speed}
+            onChange={(e) => setSpeed(Number(e.target.value))}
+            className="w-full accent-neutral-100"
+            aria-label="Animation speed"
+          />
+          <span className="w-8 shrink-0 text-right font-mono tabular-nums text-neutral-300">
+            {speed.toFixed(1)}×
+          </span>
+        </label>
+
+        <label className="flex items-center gap-3 text-xs text-neutral-400">
+          <span className="w-10 shrink-0">Trail</span>
+          <input
+            type="range"
+            min={20}
+            max={500}
+            step={10}
+            value={trailLength}
+            onChange={(e) => setTrailLength(Number(e.target.value))}
+            className="w-full accent-neutral-100"
+            aria-label="Trail length"
+          />
+          <span className="w-8 shrink-0 text-right font-mono tabular-nums text-neutral-300">
+            {trailLength}
+          </span>
+        </label>
+
+        <div className="flex items-center gap-3 text-xs text-neutral-400">
+          <span className="w-10 shrink-0">Colors</span>
+          <div className="flex gap-2">
+            {([0, 1, 2] as const).map((i) => (
+              <label key={i} className="relative block h-6 w-6 cursor-pointer">
+                <span
+                  className="block h-6 w-6 rounded-full border-2 border-neutral-700"
+                  style={{ background: colors[i] }}
+                />
+                <input
+                  type="color"
+                  value={colors[i]}
+                  onChange={(e) => setColor(i, e.target.value)}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  aria-label={`Body ${i + 1} color`}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Install command */}
+      <div className="border-t border-neutral-800/50 px-6 py-4">
+        <div className="flex items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2.5 text-xs font-mono text-neutral-300">
+          <span className="select-none text-neutral-600">$</span>
+          <span className="flex-1 truncate">{command}</span>
+          <button
+            onClick={copy}
+            className="shrink-0 text-neutral-500 transition-colors hover:text-neutral-100"
+            aria-label="Copy install command"
+          >
+            {copied ? "✓" : "⎘"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
